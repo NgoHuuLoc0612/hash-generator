@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HashGen Pro</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Header ───────────────────────────────────────────────────────────── -->
+  <header class="app-header">
+    <a class="app-logo" href="/">
+      <div class="logo-icon">⚡</div>
+      <div>
+        HashGen Pro
+        <span class="logo-sub">HASH GENERATOR</span>
+      </div>
+    </a>
+    <span class="header-divider"></span>
+    <span class="header-badge">40+ Algorithms</span>
+    <div class="header-actions">
+      <button class="icon-btn" id="shortcuts-btn" title="Keyboard shortcuts (?)">⌨</button>
+      <button class="icon-btn" id="theme-toggle" title="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <!-- ── Tab Navigation ───────────────────────────────────────────────────── -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="text"><span class="tab-icon">Ⅱ</span> Text Hash</button>
+    <button class="tab-btn" data-tab="file"><span class="tab-icon">⊡</span> File Hash</button>
+    <button class="tab-btn" data-tab="hmac"><span class="tab-icon">⚿</span> HMAC</button>
+    <button class="tab-btn" data-tab="password"><span class="tab-icon">⬡</span> Password KDF</button>
+    <button class="tab-btn" data-tab="compare"><span class="tab-icon">⇌</span> Compare</button>
+    <button class="tab-btn" data-tab="history"><span class="tab-icon">◷</span> History</button>
+  </nav>
+
+  <!-- ── Main Layout ──────────────────────────────────────────────────────── -->
+  <div class="main-layout">
+
+    <!-- ── Algorithm Sidebar (shown on text, file, hmac tabs) ────────────── -->
+    <aside class="sidebar" id="main-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">Algorithms</div>
+        <div class="algo-controls">
+          <button class="btn btn--sm btn--ghost" id="select-all-btn">All</button>
+          <button class="btn btn--sm btn--ghost" id="select-none-btn">None</button>
+          <span class="algo-count" id="algo-count">— selected</span>
+        </div>
+      </div>
+
+      <div class="sidebar-opts">
+        <div class="opt-row">
+          <span class="opt-label">Encoding</span>
+          <select class="encoding-select">
+            <option value="hex">Hex</option>
+            <option value="base64">Base64</option>
+            <option value="base64url">Base64URL</option>
+            <option value="bytes">Bytes (hex+spaces)</option>
+            <option value="binary">Binary (bit string)</option>
+            <option value="uint8array">Uint8Array</option>
+            <option value="wordarray">Word Array (CryptoJS)</option>
+          </select>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Uppercase output</span>
+          <label class="toggle-wrap">
+            <input type="checkbox" class="uppercase-toggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Real-time hash</span>
+          <label class="toggle-wrap">
+            <input type="checkbox" id="realtime-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="algo-scroll">
+        <div id="algo-selector"></div>
+      </div>
+    </aside>
+
+    <!-- ── Content Area ─────────────────────────────────────────────────── -->
+    <div class="content-area">
+
+      <!-- ══════════════ TEXT HASH TAB ══════════════ -->
+      <section class="tab-pane active" id="tab-text">
+        <div class="split-pane">
+
+          <div class="input-panel">
+            <div class="panel-header">
+              <span class="panel-title">Input Text</span>
+              <div class="panel-meta">
+                <span id="char-count">0 chars</span>
+                <span id="byte-count">0 bytes</span>
+              </div>
+              <span style="flex:1"></span>
+              <div class="flex gap-8 items-center">
+                <label class="toggle-wrap" title="Real-time computation as you type">
+                  <input type="checkbox" id="realtime-badge-toggle" checked>
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Live</span>
+                </label>
+                <button class="btn btn--ghost btn--sm" id="clear-text-btn">✕ Clear</button>
+                <button class="btn btn--primary btn--sm" id="hash-text-btn">⚡ Hash</button>
+              </div>
+            </div>
+            <textarea
+              id="text-input"
+              class="main-input"
+              placeholder="Type or paste any text here — hashes update in real time…"
+              spellcheck="false"
+              autocomplete="off"
+            ></textarea>
+          </div>
+
+          <div class="results-panel" id="text-results">
+            <div class="empty-state">
+              <span class="empty-icon">⊘</span>
+              <p>Enter text above to compute hashes</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══════════════ FILE HASH TAB ══════════════ -->
+      <section class="tab-pane" id="tab-file">
+        <div class="split-pane">
+
+          <div class="input-panel">
+            <div class="panel-header">
+              <span class="panel-title">File Input</span>
+              <span style="flex:1"></span>
+              <div class="flex gap-8">
+                <button class="btn btn--ghost btn--sm" id="clear-file-btn">✕ Clear</button>
+                <button class="btn btn--primary btn--sm" id="hash-file-btn" disabled>⚡ Hash File</button>
+              </div>
+            </div>
+
+            <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop file here or click to browse">
+              <span class="drop-icon">⊡</span>
+              <span class="drop-title">Drop file here or click to browse</span>
+              <span class="drop-sub">Any file type · Up to 500 MB</span>
+              <button class="btn btn--ghost btn--sm" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+                Browse files
+              </button>
+            </div>
+            <input type="file" id="file-input" style="display:none" aria-hidden="true">
+
+            <div id="file-info"></div>
+          </div>
+
+          <div class="results-panel" id="file-results">
+            <div class="empty-state">
+              <span class="empty-icon">⊘</span>
+              <p>Drop a file or click Browse to compute file hashes</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══════════════ HMAC TAB ══════════════ -->
+      <section class="tab-pane" id="tab-hmac">
+        <div class="split-pane hmac-panel">
+
+          <div class="input-panel">
+            <div class="panel-header">
+              <span class="panel-title">HMAC — Keyed Hash</span>
+              <span style="flex:1"></span>
+              <div class="flex gap-8">
+                <button class="btn btn--ghost btn--sm" id="clear-hmac-btn">✕ Clear</button>
+                <button class="btn btn--primary btn--sm" id="compute-hmac-btn">⚿ Compute HMAC</button>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-field" style="flex:2">
+                <span class="field-label">Message</span>
+                <textarea id="hmac-text-input" class="main-input" style="min-height:70px"
+                  placeholder="Message to authenticate…" spellcheck="false"></textarea>
+              </div>
+              <div class="input-field" style="flex:1">
+                <span class="field-label">Secret Key</span>
+                <div class="key-input-wrap">
+                  <input type="password" id="hmac-key-input" class="field-input" placeholder="Secret HMAC key…" autocomplete="off">
+                  <button class="icon-btn" id="toggle-key-visibility" title="Show / hide key">👁</button>
+                </div>
+                <div class="flex gap-8 mt-8">
+                  <button class="btn btn--ghost btn--sm" id="gen-hmac-key" title="Generate random 32-byte key">⚲ Random key</button>
+                </div>
+              </div>
+            </div>
+
+            <p style="font-size:11px;color:var(--text-muted);margin-top:8px">
+              HMAC is available for all SHA-2, SHA-1, MD5, BLAKE2, and RIPEMD-160 variants.
+              The key is never sent off-device except to this local server.
+            </p>
+          </div>
+
+          <div class="results-panel" id="hmac-results">
+            <div class="empty-state">
+              <span class="empty-icon">⊘</span>
+              <p>Enter a message and secret key above</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══════════════ PASSWORD KDF TAB ══════════════ -->
+      <section class="tab-pane" id="tab-password">
+        <div class="pw-sections">
+
+
+          <!-- Argon2id -->
+          <div class="pw-section">
+            <div class="pw-section-title">
+              Argon2id <span style="font-size:11px">⭐</span>
+              <span class="pw-section-badge badge--secure">Memory-Hard · WINNER PHC 2015</span>
+            </div>
+            <div class="pw-form">
+              <div class="pw-form-row">
+                <div class="input-field" style="flex:2">
+                  <span class="field-label">Password</span>
+                  <input type="password" id="argon2-input" class="field-input" placeholder="Password to hash…" autocomplete="new-password">
+                </div>
+                <div class="input-field">
+                  <span class="field-label">Memory (KiB)</span>
+                  <input type="number" id="argon2-memory" class="field-input" value="65536" min="1024" max="1048576" step="1024">
+                </div>
+                <div class="input-field">
+                  <span class="field-label">Iterations</span>
+                  <input type="number" id="argon2-time" class="field-input" value="3" min="1" max="10">
+                </div>
+                <div class="input-field">
+                  <span class="field-label">Parallelism</span>
+                  <input type="number" id="argon2-parallel" class="field-input" value="4" min="1" max="16">
+                </div>
+                <button class="btn btn--primary" id="compute-argon2-btn">⚙ Hash Argon2id</button>
+              </div>
+              <div id="argon2-output"></div>
+
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-2)">
+                <div class="pw-section-title" style="font-size:12px;margin-bottom:10px">Verify Argon2id Hash</div>
+                <div class="pw-form-row">
+                  <div class="input-field">
+                    <span class="field-label">Password</span>
+                    <input type="password" id="argon2-verify-input" class="field-input" placeholder="Password…" autocomplete="off">
+                  </div>
+                  <div class="input-field" style="flex:2">
+                    <span class="field-label">Argon2id Hash</span>
+                    <input type="text" id="argon2-verify-hash" class="field-input" placeholder="$argon2id$v=19$…" spellcheck="false">
+                  </div>
+                  <button class="btn btn--ghost" id="argon2-verify-btn">✓ Verify</button>
+                </div>
+                <div id="argon2-verify-output"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scrypt -->
+          <div class="pw-section">
+            <div class="pw-section-title">
+              Scrypt
+              <span class="pw-section-badge badge--secure">Memory-Hard · NIST SP 800-132</span>
+            </div>
+            <div class="pw-form">
+              <div class="pw-form-row">
+                <div class="input-field">
+                  <span class="field-label">Password</span>
+                  <input type="password" id="scrypt-input" class="field-input" placeholder="Password…" autocomplete="new-password">
+                </div>
+                <div class="input-field" style="flex:2">
+                  <span class="field-label">Salt</span>
+                  <div class="field-row">
+                    <input type="text" id="scrypt-salt" class="field-input" value="hashgenpro-salt" spellcheck="false">
+                    <button class="icon-btn" id="gen-scrypt-salt" title="Random salt">⚲</button>
+                  </div>
+                </div>
+                <div class="input-field">
+                  <span class="field-label">N (CPU/memory)</span>
+                  <input type="number" id="scrypt-n" class="field-input" value="16384" min="1024" max="1048576">
+                </div>
+                <div class="input-field">
+                  <span class="field-label">Key length (bytes)</span>
+                  <input type="number" id="scrypt-klen" class="field-input" value="64" min="16" max="512">
+                </div>
+                <button class="btn btn--primary" id="compute-scrypt-btn">⚙ Derive Scrypt</button>
+              </div>
+              <div id="scrypt-output"></div>
+            </div>
+          </div>
+
+          <!-- Bcrypt -->
+          <div class="pw-section">
+            <div class="pw-section-title">
+              Bcrypt
+              <span class="pw-section-badge badge--secure">Adaptive</span>
+            </div>
+            <div class="pw-form">
+              <div class="pw-form-row">
+                <div class="input-field" style="flex:2">
+                  <span class="field-label">Password</span>
+                  <input type="password" id="bcrypt-input" class="field-input" placeholder="Password to hash…" autocomplete="new-password">
+                </div>
+                <div class="range-wrap">
+                  <span class="range-label" id="rounds-label">Cost factor: 10 (1024 iterations)</span>
+                  <input type="range" id="bcrypt-rounds" min="4" max="14" value="10">
+                </div>
+                <button class="btn btn--primary" id="compute-bcrypt-btn">⚙ Compute Bcrypt</button>
+              </div>
+              <div id="bcrypt-output"></div>
+
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-2)">
+                <div class="pw-section-title" style="font-size:12px;margin-bottom:10px">Verify Bcrypt Hash</div>
+                <div class="pw-form-row">
+                  <div class="input-field">
+                    <span class="field-label">Password</span>
+                    <input type="password" id="bcrypt-verify-input" class="field-input" placeholder="Password…" autocomplete="off">
+                  </div>
+                  <div class="input-field" style="flex:2">
+                    <span class="field-label">Bcrypt Hash</span>
+                    <input type="text" id="bcrypt-verify-hash" class="field-input" placeholder="$2b$10$…" spellcheck="false">
+                  </div>
+                  <button class="btn btn--ghost" id="bcrypt-verify-btn">✓ Verify</button>
+                </div>
+                <div id="bcrypt-verify-output"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PBKDF2 -->
+          <div class="pw-section">
+            <div class="pw-section-title">
+              PBKDF2
+              <span class="pw-section-badge badge--secure">NIST SP 800-132</span>
+            </div>
+            <div class="pw-form">
+              <div class="pw-form-row">
+                <div class="input-field">
+                  <span class="field-label">Password</span>
+                  <input type="password" id="pbkdf2-input" class="field-input" placeholder="Password to derive from…" autocomplete="new-password">
+                </div>
+                <div class="input-field" style="flex:2">
+                  <span class="field-label">Salt</span>
+                  <div class="field-row">
+                    <input type="text" id="pbkdf2-salt" class="field-input" placeholder="Salt value…" autocomplete="off" value="hashgenpro-salt" spellcheck="false">
+                    <button class="icon-btn" id="gen-pbkdf2-salt" title="Generate random salt">⚲</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pw-form-row">
+                <div class="input-field">
+                  <span class="field-label">Iterations</span>
+                  <input type="number" id="pbkdf2-iter" class="field-input" value="100000" min="1000" max="10000000">
+                </div>
+                <div class="input-field">
+                  <span class="field-label">Key length (bytes)</span>
+                  <input type="number" id="pbkdf2-klen" class="field-input" value="64" min="16" max="512">
+                </div>
+                <div class="input-field">
+                  <span class="field-label">Digest</span>
+                  <select id="pbkdf2-digest" class="field-input">
+                    <option value="sha256" selected>SHA-256</option>
+                    <option value="sha512">SHA-512</option>
+                    <option value="sha384">SHA-384</option>
+                    <option value="sha1">SHA-1 (legacy)</option>
+                    <option value="sha224">SHA-224</option>
+                  </select>
+                </div>
+                <button class="btn btn--primary" id="compute-pbkdf2-btn">⚙ Derive Key</button>
+              </div>
+              <div id="pbkdf2-output"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══════════════ COMPARE TAB ══════════════ -->
+      <section class="tab-pane" id="tab-compare">
+        <div class="compare-layout">
+          <div class="compare-inputs">
+            <div class="compare-input-wrap">
+              <label for="compare-hash-a">Hash A</label>
+              <input type="text" id="compare-hash-a" class="compare-input field-input"
+                placeholder="Paste first hash…" spellcheck="false" autocomplete="off">
+              <div class="flex gap-8 mt-8">
+                <button class="btn btn--ghost btn--sm" id="paste-from-text-a" title="Paste first result from Text tab">
+                  ← From Text tab
+                </button>
+                <button class="btn btn--ghost btn--sm" id="paste-from-file-a" title="Paste first result from File tab">
+                  ← From File tab
+                </button>
+              </div>
+            </div>
+            <button class="btn btn--ghost" id="compare-btn" style="margin-bottom:30px">⇌ Compare</button>
+            <div class="compare-input-wrap">
+              <label for="compare-hash-b">Hash B</label>
+              <input type="text" id="compare-hash-b" class="compare-input field-input"
+                placeholder="Paste second hash (expected)…" spellcheck="false" autocomplete="off">
+              <div class="flex gap-8 mt-8">
+                <button class="btn btn--ghost btn--sm" id="clear-compare-btn">✕ Clear both</button>
+              </div>
+            </div>
+          </div>
+          <div id="compare-output"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════ HISTORY TAB ══════════════ -->
+      <section class="tab-pane" id="tab-history">
+        <div class="history-layout">
+          <div class="history-toolbar">
+            <span style="font-size:13px;color:var(--text-muted);flex:1">Session hash history (up to 30 entries)</span>
+            <button class="btn btn--danger btn--sm" id="clear-history-btn">✕ Clear history</button>
+          </div>
+          <div class="history-list" id="history-list">
+            <div class="empty-state">
+              <span class="empty-icon">⊘</span>
+              <p>No history yet — compute some hashes first</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content-area -->
+  </div><!-- /main-layout -->
+
+</div><!-- /app -->
+
+<!-- ── Toast Container ──────────────────────────────────────────────────── -->
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ── Keyboard Shortcuts Modal ─────────────────────────────────────────── -->
+<div class="modal-overlay" id="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">⌨ Keyboard Shortcuts</span>
+      <button class="modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="shortcut-grid">
+      <div class="kbd-combo"><kbd>Ctrl</kbd><kbd>1</kbd></div><span class="shortcut-desc">Text Hash tab</span>
+      <div class="kbd-combo"><kbd>Ctrl</kbd><kbd>2</kbd></div><span class="shortcut-desc">File Hash tab</span>
+      <div class="kbd-combo"><kbd>Ctrl</kbd><kbd>3</kbd></div><span class="shortcut-desc">HMAC tab</span>
+      <div class="kbd-combo"><kbd>Ctrl</kbd><kbd>4</kbd></div><span class="shortcut-desc">Password KDF tab</span>
+      <div class="kbd-combo"><kbd>Ctrl</kbd><kbd>5</kbd></div><span class="shortcut-desc">Compare tab</span>
+      <div class="kbd-combo"><kbd>Ctrl</kbd><kbd>6</kbd></div><span class="shortcut-desc">History tab</span>
+      <div class="kbd-combo"><kbd>?</kbd></div>            <span class="shortcut-desc">Toggle this dialog</span>
+      <div class="kbd-combo"><kbd>Esc</kbd></div>          <span class="shortcut-desc">Close dialog</span>
+    </div>
+    <p style="margin-top:16px;font-size:11px;color:var(--text-muted)">
+      On Mac, use <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
+    </p>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
